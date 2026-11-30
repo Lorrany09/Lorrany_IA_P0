@@ -16,9 +16,13 @@ def executar() -> None:
     sentimento = tratar_resposta(dados)
     exibir_resultado(sentimento)
 
-if __name__ == "__main__":
+def main() -> int:
     try:
         executar()
     except ErroAplicacao as erro:
         exibir_erro(erro)
-        sys.exit(1)
+        return 1
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())
