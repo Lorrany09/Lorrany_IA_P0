@@ -7,6 +7,12 @@ from src.erros import (
     TempoEsgotado,
 )
 
+def _chave_recusada(resposta) -> bool:
+    if resposta.status_code != 400:
+        return False
+    texto = resposta.text.lower()
+    return "auth key" in texto or "api key" in texto
+
 def chamar_modelo(requisicao: dict, timeout: float) -> dict:
     try:
         resposta = requests.post(
@@ -26,7 +32,7 @@ def chamar_modelo(requisicao: dict, timeout: float) -> dict:
             "Verifique sua conexão com a internet e o valor de LLM_BASE_URL."
         ) from None
 
-    if resposta.status_code in (401, 403):
+    if resposta.status_code in (401, 403) or _chave_recusada(resposta):
         raise CredencialInvalida(
             "O serviço recusou a chave de acesso. "
             "Confira o valor de LLM_API_KEY no arquivo .env."

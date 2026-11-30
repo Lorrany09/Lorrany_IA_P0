@@ -53,3 +53,18 @@ def test_resposta_que_nao_e_json(requests_mock):
     requests_mock.post(URL, text="<html>erro</html>")
     with pytest.raises(RespostaInvalida):
         chamar_modelo(REQUISICAO, timeout=5)
+
+def test_credencial_invalida_com_status_400(requests_mock):
+    requests_mock.post(
+        URL,
+        status_code=400,
+        text='[{"error": {"code": 400, "message": "Invalid Auth key.", "status": "INVALID_ARGUMENT"}}]',
+    )
+    with pytest.raises(CredencialInvalida) as erro:
+        chamar_modelo(REQUISICAO, timeout=5)
+    assert CHAVE_FALSA not in str(erro.value)
+
+def test_400_que_nao_e_da_chave_continua_solicitacao_recusada(requests_mock):
+    requests_mock.post(URL, status_code=400, text="model not found")
+    with pytest.raises(FalhaComunicacao):
+        chamar_modelo(REQUISICAO, timeout=5)
