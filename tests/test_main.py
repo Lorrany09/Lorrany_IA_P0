@@ -1,3 +1,4 @@
+import logging
 import pytest
 import requests
 from main import main
@@ -84,3 +85,29 @@ def test_resposta_em_formato_inesperado(requests_mock, capsys):
     assert main() == 1
 
     assert "formato inesperado" in capsys.readouterr().err
+
+def test_log_registra_a_execucao_sem_dados_sensiveis(requests_mock, caplog):
+    caplog.set_level(logging.INFO, logger="classificador")
+    requests_mock.post(URL, json=_resposta_do_modelo("Positivo"))
+
+    main()
+
+    log = caplog.text
+    assert "Execução iniciada" in log
+    assert "Execução concluída com sucesso" in log
+    assert "sentimento=Positivo" in log
+    assert CHAVE_FALSA not in log
+    assert "Bearer" not in log
+    assert "Adorei o atendimento!" not in log
+
+def test_log_de_erro_registra_o_tipo_sem_segredos(requests_mock, caplog):
+    caplog.set_level(logging.INFO, logger="classificador")
+    requests_mock.post(URL, status_code=401)
+
+    assert main() == 1
+
+    log = caplog.text
+    assert "ERROR" in log
+    assert "CredencialInvalida" in log
+    assert CHAVE_FALSA not in log
+    assert "Bearer" not in log
