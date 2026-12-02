@@ -1,4 +1,6 @@
+import time
 import requests
+from src.registro import logger
 from src.erros import (
     CredencialInvalida,
     FalhaComunicacao,
@@ -14,6 +16,7 @@ def _chave_recusada(resposta) -> bool:
     return "auth key" in texto or "api key" in texto
 
 def chamar_modelo(requisicao: dict, timeout: float) -> dict:
+    inicio = time.monotonic()
     try:
         resposta = requests.post(
             requisicao["url"],
@@ -31,6 +34,8 @@ def chamar_modelo(requisicao: dict, timeout: float) -> dict:
             "Não foi possível se comunicar com o serviço. "
             "Verifique sua conexão com a internet e o valor de LLM_BASE_URL."
         ) from None
+
+    logger.info("Resposta HTTP %s recebida em %.2fs", resposta.status_code, time.monotonic() - inicio)
 
     if resposta.status_code in (401, 403) or _chave_recusada(resposta):
         raise CredencialInvalida(
