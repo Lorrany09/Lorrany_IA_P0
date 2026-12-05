@@ -313,6 +313,10 @@ execução real.
 - **O arquivo de registro não tem rotação** e cresce a cada execução.
 - **Testado com uma única versão do Python** (3.15.2).
 
+## Vídeo de Demonstração
+
+[Clique aqui para assistir](https://youtu.be/MiSWdQCijOI?si=0lqS77gahZka_s40)
+
 ## Autor
  
 Desenvolvido por **Lorrany Queiroz Dantas Vital**
